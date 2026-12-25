@@ -18,6 +18,17 @@ const worksTranslation = z
   })
   .optional();
 
+export const CV_CATEGORY_ORDER = [
+  'solo',
+  'group',
+  'recognition',
+  'residencies',
+  'education',
+  'experience',
+] as const;
+
+export type CvCategory = (typeof CV_CATEGORY_ORDER)[number];
+
 /**
  * Works: one markdown file per artwork in `src/content/works/`.
  * The markdown body is optional and unused — all display data lives in the
@@ -72,13 +83,14 @@ const cv = defineCollection({
     venue: z.string().optional(),
     location: z.string().optional(),
     /**
-     * Groups the timeline. Use one of the known keys — solo, group,
-     * residencies, education — which are translated in src/i18n/ui.ts.
-     * Any other value is shown as-is in both languages.
+     * Groups the timeline in explicit curatorial order defined by
+     * `CV_CATEGORY_ORDER` and translated in `src/i18n/ui.ts`.
      */
-    category: z.string().default('solo'),
+    category: z.enum(CV_CATEGORY_ORDER).default('solo'),
     description: z.string().optional(),
     date: z.coerce.date(),
+    /** Hide a CV entry without deleting the file. */
+    draft: z.boolean().default(false),
     /** Spanish overrides. */
     es: cvTranslation,
   }),

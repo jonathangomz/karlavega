@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { CV_CATEGORY_ORDER } from '../../content.config';
 import { getCvEntries, localizeCvEntry } from '../../lib/works';
 import { langParams, toLang, ui, defaultLang, useTranslations } from '../../i18n/ui';
 
@@ -18,7 +19,9 @@ const categoryLabel = (category: string) => {
   return key in ui[defaultLang] ? (t(key) as string) : category;
 };
 
-const categories = [...new Set(entries.map((entry) => entry.data.category))].filter((c) => c !== 'experience');
+const categories = CV_CATEGORY_ORDER.filter((category) =>
+  entries.some((entry) => entry.data.category === category)
+);
 const groups = categories.map((category) => ({
   label: categoryLabel(category),
   items: entries

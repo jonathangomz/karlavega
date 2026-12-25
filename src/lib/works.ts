@@ -28,9 +28,9 @@ export async function getWorks(): Promise<Work[]> {
   return works.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-/** All CV entries, newest first. */
+/** All published CV entries, newest first. */
 export async function getCvEntries(): Promise<CvEntry[]> {
-  const entries = await getCollection('cv');
+  const entries = await getCollection('cv', ({ data }) => !data.draft);
   return entries.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
