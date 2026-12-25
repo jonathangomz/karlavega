@@ -26,6 +26,10 @@ export const ui = {
 
     'home.recent': 'Recent works',
     'home.viewAll': 'View all works',
+    'home.viewWork': 'View work',
+    'home.statement':
+      'Exploring human sensibility, transformation, and symbolic refuges where the viewer can confront and honour their own inner world.',
+    'home.aboutLink': 'About the artist',
 
     'works.title': 'Works',
     'works.empty': 'New work will be published here soon.',
@@ -70,6 +74,10 @@ export const ui = {
 
     'home.recent': 'Obras recientes',
     'home.viewAll': 'Ver toda la obra',
+    'home.viewWork': 'Ver obra',
+    'home.statement':
+      'Explorando la sensibilidad humana, la transformación y espacios simbólicos de refugio donde confrontar y honrar el propio mundo interior.',
+    'home.aboutLink': 'Sobre la artista',
 
     'works.title': 'Obra',
     'works.empty': 'Pronto se publicará obra nueva aquí.',

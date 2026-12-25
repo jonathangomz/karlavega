@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import WorkGrid from '../../components/WorkGrid.astro';
 import { getWorks, workImage, workCaption, localizeWork } from '../../lib/works';
@@ -17,30 +18,58 @@ const recent = rest.slice(0, 3);
 const featuredText = featured ? localizeWork(featured, lang) : null;
 ---
 
-<BaseLayout lang={lang} subtitle="Visual Artist">
+<BaseLayout
+  lang={lang}
+  subtitle={t('site.tagline')}
+  image={featured ? workImage(featured, lang) : undefined}
+>
   <div class="container">
     {
       featured && featuredText && (
         <section class="featured">
           <a class="featured__link" href={localizePath(`/works/${featured.id}`, lang)}>
-            <div class="featured__frame">
-              <img
-                class="featured__image"
-                src={workImage(featured, lang)}
-                alt={featuredText.title}
-                width={featured.data.imageWidth}
-                height={featured.data.imageHeight}
-                fetchpriority="high"
-              />
+            <div class="featured__stage">
+              {featured.data.image ? (
+                <Image
+                  class="featured__image"
+                  src={featured.data.image}
+                  alt={featuredText.title}
+                  widths={[800, 1200, 1600]}
+                  sizes="(max-width: 960px) 100vw, 65vw"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              ) : (
+                <img
+                  class="featured__image"
+                  src={workImage(featured, lang)}
+                  alt={featuredText.title}
+                  width={featured.data.imageWidth}
+                  height={featured.data.imageHeight}
+                  fetchpriority="high"
+                />
+              )}
             </div>
             <div class="featured__caption">
+              <p class="eyebrow featured__eyebrow">{featuredText.year}</p>
               <h1 class="featured__title">{featuredText.title}</h1>
               <p class="featured__meta">{workCaption(featured, lang)}</p>
+              <p class="featured__size muted">{featuredText.size}</p>
+              <span class="link-underline featured__cta">{t('home.viewWork')}</span>
             </div>
           </a>
         </section>
       )
     }
+
+    <section class="statement">
+      <p class="statement__text">{t('home.statement')}</p>
+      <p class="statement__more">
+        <a class="link-underline" href={localizePath('/about', lang)}>
+          {t('home.aboutLink')}
+        </a>
+      </p>
+    </section>
 
     {
       recent.length > 0 && (
@@ -60,40 +89,97 @@ const featuredText = featured ? localizeWork(featured, lang) : null;
 
 <style>
   .featured {
-    margin-bottom: var(--space-xl);
+    margin-bottom: var(--space-lg);
   }
 
-  .featured__frame {
+  .featured__link {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr);
+    gap: clamp(1.5rem, 4vw, 4rem);
+    align-items: end;
+  }
+
+  .featured__stage {
     max-height: 78vh;
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
+    align-items: center;
+    background: var(--color-placeholder);
+    padding: clamp(1rem, 2.5vw, 2.25rem);
+    overflow: hidden;
   }
 
   .featured__image {
     width: auto;
     max-width: 100%;
-    max-height: 78vh;
+    max-height: calc(78vh - 4.5rem);
     object-fit: contain;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .featured__link:hover .featured__image {
-    opacity: 0.9;
+    transform: scale(1.015);
   }
 
   .featured__caption {
-    margin-top: var(--space-sm);
+    padding-bottom: var(--space-xs);
+  }
+
+  .featured__eyebrow {
+    margin-bottom: var(--space-xs);
   }
 
   .featured__title {
-    font-size: var(--step-1);
+    font-family: var(--font-serif);
+    font-size: var(--step-2);
     font-weight: 500;
-    line-height: 1.3;
+    line-height: 1.15;
   }
 
   .featured__meta {
-    font-size: var(--step-1);
+    margin-top: var(--space-xs);
+    font-size: var(--step-0);
     font-weight: 300;
     color: var(--color-muted);
+  }
+
+  .featured__size {
+    font-size: var(--step--1);
+    margin-top: 0.15rem;
+  }
+
+  .featured__cta {
+    display: inline-block;
+    margin-top: var(--space-md);
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+  }
+
+  .statement {
+    padding-block: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    border-block: 1px solid var(--color-line);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+  }
+
+  .statement__text {
+    font-family: var(--font-serif);
+    font-size: clamp(1.35rem, 1.1rem + 1vw, 1.85rem);
+    font-weight: 400;
+    line-height: 1.4;
+    max-width: 48ch;
+  }
+
+  .statement__more {
+    font-size: var(--step--1);
+    letter-spacing: var(--tracking-wide);
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 
   .recent__heading {
@@ -105,5 +191,22 @@ const featuredText = featured ? localizeWork(featured, lang) : null;
     font-size: var(--step--1);
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
+  }
+
+  @media (max-width: 900px) {
+    .featured__link {
+      grid-template-columns: 1fr;
+      gap: var(--space-sm);
+    }
+
+    .featured__stage {
+      padding: 0;
+      background: transparent;
+      justify-content: flex-start;
+    }
+
+    .featured__image {
+      max-height: 72vh;
+    }
   }
 </style>
