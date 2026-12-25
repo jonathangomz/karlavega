@@ -19,12 +19,12 @@ const worksTranslation = z
   .optional();
 
 export const CV_CATEGORY_ORDER = [
+  'experience',
   'solo',
   'group',
   'recognition',
   'residencies',
   'education',
-  'experience',
 ] as const;
 
 export type CvCategory = (typeof CV_CATEGORY_ORDER)[number];
