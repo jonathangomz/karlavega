@@ -22,6 +22,7 @@ export const ui = {
     'nav.cv': 'CV',
     'nav.contact': 'Contact',
     'nav.language': 'Language',
+    'nav.menu': 'Menu',
 
     'home.recent': 'Recent works',
     'home.viewAll': 'View all works',
@@ -65,6 +66,7 @@ export const ui = {
     'nav.cv': 'CV',
     'nav.contact': 'Contacto',
     'nav.language': 'Idioma',
+    'nav.menu': 'Menú',
 
     'home.recent': 'Obras recientes',
     'home.viewAll': 'Ver toda la obra',

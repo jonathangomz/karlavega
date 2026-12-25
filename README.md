@@ -47,8 +47,8 @@ The site is English by default and Spanish under `/es/`:
 | `/works/quiet-hours` | `/es/works/quiet-hours` |
 | `/about`, `/cv`, `/contact` | `/es/about`, `/es/cv`, `/es/contact` |
 
-The EN/ES dropdown sits at the right of the top menu and links to the page you
-are currently on in the other language.
+The EN / ES toggle sits at the right of the top menu and links directly to the
+page you are currently on in the other language.
 
 Every route lives once, in `src/pages/[...lang]/`, and is built twice — the
 `[...lang]` parameter is `undefined` for English (no prefix) and `'es'` for
