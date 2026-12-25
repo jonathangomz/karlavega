@@ -69,10 +69,8 @@ year: 2023
 size: "160 x 130 cm"
 summary: "Optional. Shown as the last row of the info table."
 date: 2023-10-17        # sort key — newest first everywhere
-imageWidth: 1200        # optional, used by the placeholder
-imageHeight: 1450
-# image: /works/long-grass.jpg   # optional, see below
-# draft: true                    # hide without deleting
+image: ../../assets/works/long-grass.jpg   # optional, see below
+# draft: true                              # hide without deleting
 es:                       # optional Spanish version of any of the above
   title: "Hierba alta"
   medium: "Óleo sobre lienzo"
@@ -94,10 +92,10 @@ While there are no real images, each work renders a placeholder from
 `https://placehold.co`, sized from `imageWidth` / `imageHeight` and labelled with
 the work's title.
 
-To use a real image, put the file in `public/works/` and point at it:
+To use a real image, put the file in `src/assets/works/` and point at it so Astro optimizes it automatically:
 
 ```yaml
-image: /works/long-grass.jpg
+image: ../../assets/works/long-grass.jpg
 ```
 
 The placeholder URL is built in one place — `workImage()` in

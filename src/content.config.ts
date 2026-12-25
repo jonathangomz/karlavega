@@ -36,31 +36,32 @@ export type CvCategory = (typeof CV_CATEGORY_ORDER)[number];
  */
 const works = defineCollection({
   loader: glob({ pattern: ['**/*.md', '!**/_*.md'], base: './src/content/works' }),
-  schema: z.object({
-    title: z.string(),
-    medium: z.string(),
-    year: z.number(),
-    /** Physical dimensions, e.g. "120 x 90 cm". */
-    size: z.string(),
-    /** Optional longer text shown on the work detail page. */
-    summary: z.string().optional(),
-    /**
-     * Image for the work. Leave it out and a placehold.co placeholder is
-     * generated automatically (see src/lib/works.ts).
-     * To use a real image: drop the file in `public/works/` and set
-     * `image: /works/my-file.jpg`.
-     */
-    image: z.string().optional(),
-    /** Aspect used by the auto-generated placeholder. */
-    imageWidth: z.number().default(1200),
-    imageHeight: z.number().default(1500),
-    /** Sort key — newest first across the site. */
-    date: z.coerce.date(),
-    /** Hide a work without deleting the file. */
-    draft: z.boolean().default(false),
-    /** Spanish overrides. */
-    es: worksTranslation,
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      medium: z.string(),
+      year: z.number(),
+      /** Physical dimensions, e.g. "120 x 90 cm". */
+      size: z.string(),
+      /** Optional longer text shown on the work detail page. */
+      summary: z.string().optional(),
+      /**
+       * Image for the work. Leave it out and a placehold.co placeholder is
+       * generated automatically (see src/lib/works.ts).
+       * To use a real image: drop the file in `src/assets/works/` and set
+       * `image: ../../assets/works/my-file.jpg`.
+       */
+      image: image().optional(),
+      /** Aspect used by the auto-generated placeholder when `image` is omitted. */
+      imageWidth: z.number().default(1200),
+      imageHeight: z.number().default(1500),
+      /** Sort key — newest first across the site. */
+      date: z.coerce.date(),
+      /** Hide a work without deleting the file. */
+      draft: z.boolean().default(false),
+      /** Spanish overrides. */
+      es: worksTranslation,
+    }),
 });
 
 const cvTranslation = z

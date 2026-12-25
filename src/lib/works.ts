@@ -11,7 +11,7 @@ export type CvEntry = CollectionEntry<'cv'>;
  * change the placeholder service in one go.
  */
 export function workImage(work: Work, lang: Lang = defaultLang): string {
-  if (work.data.image) return withBase(work.data.image);
+  if (work.data.image) return work.data.image.src;
   const { imageWidth, imageHeight } = work.data;
   const text = encodeURIComponent(localizeWork(work, lang).title);
   return `https://placehold.co/${imageWidth}x${imageHeight}/efefef/1a1a1a?text=${text}`;

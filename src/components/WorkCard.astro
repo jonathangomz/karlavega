@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { workImage, workCaption, localizeWork, type Work } from '../lib/works';
 import { localizePath, type Lang } from '../i18n/ui';
 
@@ -11,21 +12,35 @@ interface Props {
 
 const { work, lang, loading = 'lazy' } = Astro.props;
 const { title } = localizeWork(work, lang);
-const { imageWidth, imageHeight } = work.data;
+const { image, imageWidth, imageHeight } = work.data;
 ---
 
 <article class="card">
   <a class="card__link" href={localizePath(`/works/${work.id}`, lang)}>
-    <div class="card__frame">
-      <img
-        class="card__image"
-        src={workImage(work, lang)}
-        alt={title}
-        width={imageWidth}
-        height={imageHeight}
-        loading={loading}
-        decoding="async"
-      />
+    <div class="frame card__frame">
+      {
+        image ? (
+          <Image
+            class="card__image"
+            src={image}
+            alt={title}
+            widths={[480, 760, 1080]}
+            sizes="(max-width: 560px) 100vw, (max-width: 960px) 50vw, 33vw"
+            loading={loading}
+            decoding="async"
+          />
+        ) : (
+          <img
+            class="card__image"
+            src={workImage(work, lang)}
+            alt={title}
+            width={imageWidth}
+            height={imageHeight}
+            loading={loading}
+            decoding="async"
+          />
+        )
+      }
     </div>
     <div class="card__caption">
       <h3 class="card__title">{title}</h3>
@@ -50,11 +65,11 @@ const { imageWidth, imageHeight } = work.data;
     height: 100%;
     object-fit: cover;
     object-position: center;
-    transition: opacity 0.3s ease;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .card__link:hover .card__image {
-    opacity: 0.82;
+    transform: scale(1.03);
   }
 
   .card__caption {
@@ -63,13 +78,15 @@ const { imageWidth, imageHeight } = work.data;
   }
 
   .card__title {
-    font-size: var(--step-0);
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.25;
   }
 
   .card__meta {
-    font-size: var(--step-0);
+    margin-top: 0.15rem;
+    font-size: var(--step--1);
     font-weight: 300;
     color: var(--color-muted);
   }
