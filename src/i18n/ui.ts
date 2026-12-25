@@ -38,6 +38,10 @@ export const ui = {
     'work.year': 'Year',
     'work.summary': 'Summary',
     'work.back': 'Back to works',
+    'work.prev': 'Previous work',
+    'work.next': 'Next work',
+    'work.zoom': 'Click to inspect full artwork',
+    'work.closeZoom': 'Close full view',
 
     'pagination.label': 'Pagination',
     'pagination.prev': 'Previous',
@@ -86,6 +90,10 @@ export const ui = {
     'work.year': 'Año',
     'work.summary': 'Descripción',
     'work.back': 'Volver a la obra',
+    'work.prev': 'Obra anterior',
+    'work.next': 'Siguiente obra',
+    'work.zoom': 'Clic para ver la obra completa',
+    'work.closeZoom': 'Cerrar vista completa',
 
     'pagination.label': 'Paginación',
     'pagination.prev': 'Anterior',

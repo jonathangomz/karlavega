@@ -1,5 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getWorks, workImage, localizeWork, type Work } from '../../../lib/works';
 import { langParams, localizePath, toLang, useTranslations } from '../../../i18n/ui';
@@ -7,77 +8,190 @@ import { langParams, localizePath, toLang, useTranslations } from '../../../i18n
 export const getStaticPaths = (async () => {
   const works = await getWorks();
   return langParams().flatMap(({ lang }) =>
-    works.map((work) => ({
+    works.map((work, index) => ({
       params: { lang, slug: work.id },
-      props: { work },
+      props: {
+        work,
+        prevWork: works[index - 1] ?? null,
+        nextWork: works[index + 1] ?? null,
+      },
     }))
   );
 }) satisfies GetStaticPaths;
 
 const lang = toLang(Astro.params.lang);
 const t = useTranslations(lang);
-const { work } = Astro.props as { work: Work };
+const { work, prevWork, nextWork } = Astro.props as {
+  work: Work;
+  prevWork: Work | null;
+  nextWork: Work | null;
+};
 const { title, medium, size, summary, year } = localizeWork(work, lang);
+const prevText = prevWork ? localizeWork(prevWork, lang) : null;
+const nextText = nextWork ? localizeWork(nextWork, lang) : null;
+const fullImageSrc = workImage(work, lang);
 ---
 
-<BaseLayout lang={lang} title={title} description={`${medium}, ${year}`}>
+<BaseLayout lang={lang} title={title} description={`${medium}, ${year}`} image={fullImageSrc}>
   <div class="container">
-    <figure class="work__figure">
-      <div class="work__frame">
-        <img
-          class="work__image"
-          src={workImage(work, lang)}
-          alt={title}
-          width={work.data.imageWidth}
-          height={work.data.imageHeight}
-          fetchpriority="high"
-        />
+    <div class="work__layout">
+      <figure class="work__figure">
+        <button
+          type="button"
+          class="work__zoom-trigger"
+          data-lightbox-open
+          aria-label={`${title} — ${t('work.zoom')}`}
+        >
+          <div class="work__frame">
+            {
+              work.data.image ? (
+                <Image
+                  class="work__image"
+                  src={work.data.image}
+                  alt={title}
+                  widths={[800, 1200, 1800]}
+                  sizes="(max-width: 960px) 100vw, 62vw"
+                  loading="eager"
+                  fetchpriority="high"
+                />
+              ) : (
+                <img
+                  class="work__image"
+                  src={fullImageSrc}
+                  alt={title}
+                  width={work.data.imageWidth}
+                  height={work.data.imageHeight}
+                  fetchpriority="high"
+                />
+              )
+            }
+          </div>
+        </button>
+      </figure>
+
+      <div class="work__body">
+        <h1 class="page-title work__title">{title}</h1>
+
+        <table class="work__table">
+          <tbody>
+            <tr>
+              <th scope="row">{t('work.medium')}</th>
+              <td>{medium}</td>
+            </tr>
+            <tr>
+              <th scope="row">{t('work.size')}</th>
+              <td>{size}</td>
+            </tr>
+            <tr>
+              <th scope="row">{t('work.year')}</th>
+              <td>{year}</td>
+            </tr>
+            {
+              summary && (
+                <tr>
+                  <th scope="row">{t('work.summary')}</th>
+                  <td>{summary}</td>
+                </tr>
+              )
+            }
+          </tbody>
+        </table>
+
+        <p class="work__back">
+          <a class="link-underline" href={localizePath('/works', lang)}>{t('work.back')}</a>
+        </p>
       </div>
-    </figure>
-
-    <div class="work__body">
-      <h1 class="page-title work__title">{title}</h1>
-
-      <table class="work__table">
-        <tbody>
-          <tr>
-            <th scope="row">{t('work.medium')}</th>
-            <td>{medium}</td>
-          </tr>
-          <tr>
-            <th scope="row">{t('work.size')}</th>
-            <td>{size}</td>
-          </tr>
-          <tr>
-            <th scope="row">{t('work.year')}</th>
-            <td>{year}</td>
-          </tr>
-          {
-            summary && (
-              <tr>
-                <th scope="row">{t('work.summary')}</th>
-                <td>{summary}</td>
-              </tr>
-            )
-          }
-        </tbody>
-      </table>
-
-      <p class="work__back">
-        <a class="link-underline" href={localizePath('/works', lang)}>{t('work.back')}</a>
-      </p>
     </div>
+
+    {
+      (prevWork || nextWork) && (
+        <nav class="work__pager" aria-label={t('works.title')}>
+          <div class="work__pager-item">
+            {prevWork && prevText && (
+              <a class="work__pager-link" href={localizePath(`/works/${prevWork.id}`, lang)}>
+                <span class="eyebrow">{t('work.prev')}</span>
+                <span class="work__pager-title">{prevText.title}</span>
+              </a>
+            )}
+          </div>
+          <div class="work__pager-item work__pager-item--next">
+            {nextWork && nextText && (
+              <a class="work__pager-link" href={localizePath(`/works/${nextWork.id}`, lang)}>
+                <span class="eyebrow">{t('work.next')}</span>
+                <span class="work__pager-title">{nextText.title}</span>
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
   </div>
+
+  <dialog class="lightbox" data-lightbox aria-label={title}>
+    <div class="lightbox__inner">
+      <button
+        type="button"
+        class="lightbox__close"
+        data-lightbox-close
+        aria-label={t('work.closeZoom')}
+      >
+        <svg
+          class="lightbox__close-icon"
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+        >
+          <path
+            d="M2 2L14 14M14 2L2 14"
+            stroke="currentColor"
+            stroke-width="1.75"
+          />
+        </svg>
+      </button>
+      <img class="lightbox__image" src={fullImageSrc} alt={title} />
+    </div>
+  </dialog>
 </BaseLayout>
 
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+  const openBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-open]');
+  const closeBtn = document.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+
+  openBtn?.addEventListener('click', () => dialog?.showModal());
+  closeBtn?.addEventListener('click', () => dialog?.close());
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>
+
 <style>
+  .work__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(18rem, 1fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: start;
+  }
+
   .work__figure {
     margin: 0;
   }
 
+  .work__zoom-trigger {
+    all: unset;
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+  }
+
+  .work__zoom-trigger:focus-visible {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 4px;
+  }
+
   .work__frame {
     display: flex;
-    justify-content: flex-start;
+    justify-content: center;
     max-height: 82vh;
   }
 
@@ -89,8 +203,9 @@ const { title, medium, size, summary, year } = localizeWork(work, lang);
   }
 
   .work__body {
+    position: sticky;
+    top: 6.5rem;
     max-width: 46rem;
-    margin-top: var(--space-md);
   }
 
   .work__title {
@@ -110,7 +225,7 @@ const { title, medium, size, summary, year } = localizeWork(work, lang);
   }
 
   .work__table th {
-    width: 9rem;
+    width: 7.5rem;
     font-weight: 400;
     font-size: var(--step--1);
     letter-spacing: var(--tracking-wide);
@@ -130,9 +245,111 @@ const { title, medium, size, summary, year } = localizeWork(work, lang);
     text-transform: uppercase;
   }
 
+  .work__pager {
+    margin-top: var(--space-xl);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+  }
+
+  .work__pager-item--next {
+    text-align: right;
+  }
+
+  .work__pager-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    transition: opacity 0.2s ease;
+  }
+
+  .work__pager-link:hover {
+    opacity: 0.6;
+  }
+
+  .work__pager-title {
+    font-family: var(--font-serif);
+    font-size: var(--step-1);
+    font-weight: 500;
+  }
+
+  .lightbox {
+    border: none;
+    padding: var(--space-md);
+    background: rgba(255, 255, 255, 0.96);
+    max-width: 100vw;
+    max-height: 100vh;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  .lightbox::backdrop {
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .lightbox__inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lightbox__close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    aspect-ratio: 1;
+    padding: 0;
+    background: none;
+    border: none;
+    line-height: 0;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .lightbox__close-icon {
+    display: block;
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .lightbox__image {
+    max-width: 92vw;
+    max-height: 90vh;
+    object-fit: contain;
+  }
+
+  @media (max-width: 960px) {
+    .work__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .work__body {
+      position: static;
+      margin-top: var(--space-sm);
+    }
+  }
+
   @media (max-width: 560px) {
     .work__table th {
       width: 7rem;
+    }
+
+    .work__pager {
+      grid-template-columns: 1fr;
+    }
+
+    .work__pager-item--next {
+      text-align: left;
     }
   }
 </style>
