@@ -10,11 +10,14 @@
 
   --font-sans: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica,
     'Inter', 'Segoe UI', Arial, sans-serif;
+  --font-serif: 'Cormorant Garamond', 'Instrument Serif', 'Newsreader',
+    'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia,
+    serif;
 
   --step--1: 0.8125rem;
   --step-0: 0.9375rem;
-  --step-1: 1.125rem;
-  --step-2: clamp(1.5rem, 1.1rem + 1.6vw, 2.25rem);
+  --step-1: 1.1875rem;
+  --step-2: clamp(1.75rem, 1.3rem + 1.8vw, 2.65rem);
 
   --space-xs: 0.5rem;
   --space-sm: 1rem;
@@ -114,9 +117,10 @@ table {
    Typography helpers
    --------------------------------------------------------------- */
 .page-title {
+  font-family: var(--font-serif);
   font-size: var(--step-2);
-  font-weight: 400;
-  line-height: 1.15;
+  font-weight: 500;
+  line-height: 1.12;
   letter-spacing: -0.01em;
 }
 
